@@ -1,6 +1,7 @@
 ---
+import LlmTagIcon from "./LlmTagIcon.astro";
 import { formatDate } from "../lib/date";
-import { getLlmTagEmoji, getPostDate, getPostPath, type PostEntry } from "../lib/blog";
+import { getPostDate, getPostPath, type PostEntry } from "../lib/blog";
 
 interface Props {
   post: PostEntry;
@@ -9,15 +10,18 @@ interface Props {
 
 const { post, headingLevel = 2 } = Astro.props;
 const HeadingTag = headingLevel === 3 ? "h3" : "h2";
-const titleEmoji = getLlmTagEmoji(post.data.llmTag);
 ---
 
 <article class="post-card">
-  <div class="post-date">{formatDate(getPostDate(post), "medium")}</div>
+  <div class="post-date">
+    <span>{formatDate(getPostDate(post), "medium")}</span>
+    <span class="post-meta-sep" aria-hidden="true">·</span>
+    <LlmTagIcon llmTag={post.data.llmTag} />
+  </div>
 
   <div class="post-detail">
     <HeadingTag class="post-title">
-      <a class="post-title-link" href={getPostPath(post.id)}>{titleEmoji} {post.data.title}</a>
+      <a class="post-title-link" href={getPostPath(post.id)}>{post.data.title}</a>
     </HeadingTag>
 
     {post.data.description && (
@@ -34,6 +38,8 @@ const titleEmoji = getLlmTagEmoji(post.data.llmTag);
   }
 
   .post-date {
+    display: inline-flex;
+    align-items: center;
     margin: 0 0 0.25rem;
     color: var(--faded-color);
     font-size: 0.88rem;

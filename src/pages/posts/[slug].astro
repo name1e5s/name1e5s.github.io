@@ -1,11 +1,11 @@
 ---
 import { type CollectionEntry, getCollection, render } from "astro:content";
+import LlmTagIcon from "../../components/LlmTagIcon.astro";
 import Prose from "../../components/Prose.astro";
 import { SITE } from "../../config";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import {
   buildSlugIndex,
-  getLlmTagEmoji,
   getPostDate,
   getPostMarkdownPath,
   getPostPath,
@@ -27,10 +27,10 @@ export async function getStaticPaths() {
       props: {
         post,
         newerPost: newer
-          ? { title: newer.data.title, href: getPostPath(newer.id), emoji: getLlmTagEmoji(newer.data.llmTag) }
+          ? { title: newer.data.title, href: getPostPath(newer.id) }
           : null,
         olderPost: older
-          ? { title: older.data.title, href: getPostPath(older.id), emoji: getLlmTagEmoji(older.data.llmTag) }
+          ? { title: older.data.title, href: getPostPath(older.id) }
           : null,
       },
     };
@@ -40,7 +40,6 @@ export async function getStaticPaths() {
 interface NavPost {
   title: string;
   href: string;
-  emoji: string;
 }
 
 interface Props {
@@ -56,7 +55,6 @@ const showToc = tocHeadings.length >= 5;
 
 const canonicalPath = getPostPath(post.id);
 const markdownUrl = getPostMarkdownPath(post.id);
-const titleEmoji = getLlmTagEmoji(post.data.llmTag);
 const description = post.data.description ?? post.data.title;
 const publishedDate = getPostDate(post);
 const publishedTime = publishedDate.toISOString();
@@ -104,8 +102,12 @@ const jsonLd = {
   </Fragment>
 
   <article>
-    <h1>{titleEmoji} {post.data.title}</h1>
-    <p class="date" data-date={publishedTime}>{formatDate(publishedDate, "medium")}</p>
+    <h1>{post.data.title}</h1>
+    <p class="date" data-date={publishedTime}>
+      {formatDate(publishedDate, "medium")}<span class="post-meta-sep" aria-hidden="true">·</span><LlmTagIcon
+        llmTag={post.data.llmTag}
+      />
+    </p>
 
     {
       showToc && (
@@ -153,13 +155,13 @@ const jsonLd = {
           {newerPost && (
             <a class="post-nav-link post-nav-prev" href={newerPost.href}>
               <span class="post-nav-label">&laquo; Newer</span>
-              <span class="post-nav-title">{newerPost.emoji} {newerPost.title}</span>
+              <span class="post-nav-title">{newerPost.title}</span>
             </a>
           )}
           {olderPost && (
             <a class="post-nav-link post-nav-next" href={olderPost.href}>
               <span class="post-nav-label">Older &raquo;</span>
-              <span class="post-nav-title">{olderPost.emoji} {olderPost.title}</span>
+              <span class="post-nav-title">{olderPost.title}</span>
             </a>
           )}
         </nav>

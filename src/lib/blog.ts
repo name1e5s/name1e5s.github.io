@@ -4,10 +4,9 @@ export type PostEntry = CollectionEntry<"blog">;
 export type LlmTag = PostEntry["data"]["llmTag"];
 
 const FILE_DATE_RE = /^(\d{4})-(\d{1,2})-(\d{1,2})-/;
-const LLM_TAG_EMOJI: Record<LlmTag, string> = {
-  "hand-written": "✍️",
-  "llm-assisted": "🪄",
-  "llm-driven": "🤖",
+const LLM_TAG_LABEL: Record<LlmTag, string> = {
+  "hand-written": "Written by human",
+  "llm-driven": "Driven by LLM",
 };
 
 function getBaseName(postId: string): string {
@@ -81,8 +80,8 @@ export function getPostMarkdownPath(postId: string): string {
   return `/posts/${toPostSlug(postId)}.md`;
 }
 
-export function getLlmTagEmoji(llmTag: LlmTag): string {
-  return LLM_TAG_EMOJI[llmTag];
+export function getLlmTagLabel(llmTag: LlmTag): string {
+  return LLM_TAG_LABEL[llmTag];
 }
 
 export function sortPosts(posts: PostEntry[]): PostEntry[] {

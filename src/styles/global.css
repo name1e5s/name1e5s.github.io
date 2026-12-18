@@ -398,6 +398,87 @@ h1 + p.date {
   font-size: 0.94rem;
 }
 
+.post-meta-sep {
+  margin: 0 0.4em;
+  opacity: 0.6;
+  font-style: normal;
+}
+
+.llm-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: -0.15em;
+  font-style: normal;
+  color: var(--faded-color);
+  opacity: 0.85;
+  cursor: help;
+  outline: none;
+  transition: color 180ms ease, opacity 180ms ease;
+}
+
+.llm-tag:hover,
+.llm-tag:focus-visible {
+  color: var(--text-color);
+  opacity: 1;
+}
+
+.llm-tag--llm-driven:hover,
+.llm-tag--llm-driven:focus-visible {
+  color: var(--primary-color);
+}
+
+.llm-tag svg {
+  display: block;
+}
+
+.llm-tag-tooltip {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%) translateY(2px);
+  background: var(--background-color);
+  color: var(--text-color);
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1000;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.llm-tag-tooltip::before,
+.llm-tag-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+}
+
+.llm-tag-tooltip::before {
+  border-top-color: var(--border-color);
+  margin-top: 1px;
+}
+
+.llm-tag-tooltip::after {
+  border-top-color: var(--background-color);
+  border-width: 4px;
+}
+
+.llm-tag:hover .llm-tag-tooltip,
+.llm-tag:focus-visible .llm-tag-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
 blockquote {
   margin: 1.25rem 0;
   padding: 0.15rem 0 0.15rem 1.05rem;
@@ -436,7 +517,9 @@ pre {
   padding: 14px 16px;
   border-radius: 6px;
   box-shadow: 0 0 3px var(--pre-shadow);
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }

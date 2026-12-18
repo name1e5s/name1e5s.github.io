@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
+import { rewriteMarkdownRelativeImages } from "../lib/markdown-assets";
 import { isIndexablePage } from "../lib/pages";
 
 export async function getStaticPaths() {
@@ -9,14 +10,17 @@ export async function getStaticPaths() {
     params: { slug: page.id },
     props: {
       title: page.data.title,
-      body: page.body,
+      body: page.body ?? "",
+      filePath: page.filePath,
     },
   }));
 }
 
-export const GET: APIRoute = ({ props }) => {
+export const GET: APIRoute = async ({ props }) => {
   const title = props.title as string;
-  const body = (props.body as string).trim();
+  const rawBody = (props.body as string).trim();
+  const filePath = props.filePath as string | undefined;
+  const body = await rewriteMarkdownRelativeImages(rawBody, filePath);
   const markdown = `# ${title}\n\n${body}\n`;
 
   return new Response(markdown, {

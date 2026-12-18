@@ -80,6 +80,24 @@ export function squeezeCjkPunctuation(text: string): string {
 }
 
 /**
+ * Upgrade standalone `<p><img ... alt="..."></p>` into `<figure class="prose-figure">`
+ * with a centered `<figcaption>` when `alt` is non-empty.
+ */
+export function wrapCaptionedFigures(html: string): string {
+  return html.replace(
+    /<p>\s*(<img\b[^>]*>)\s*<\/p>/gi,
+    (full, imgTag: string) => {
+      const altMatch = /\balt=(?:"([^"]*)"|'([^']*)')/i.exec(imgTag);
+      const altText = (altMatch?.[1] ?? altMatch?.[2] ?? "").trim();
+      if (!altText) {
+        return full;
+      }
+      return `<figure class="prose-figure">${imgTag}<figcaption>${altText}</figcaption></figure>`;
+    },
+  );
+}
+
+/**
  * Tokenize HTML into tags and text nodes so transformations never touch
  * attributes, comments, `<pre>`, `<script>`, `<style>`, or `<svg>` blocks.
  */
@@ -153,5 +171,5 @@ export function enhanceTypographyHtml(html: string): string {
     }
   }
 
-  return result.join("");
+  return wrapCaptionedFigures(result.join(""));
 }

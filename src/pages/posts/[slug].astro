@@ -60,6 +60,8 @@ const publishedDate = getPostDate(post);
 const publishedTime = publishedDate.toISOString();
 const canonicalUrl = new URL(canonicalPath, SITE.url).toString();
 const aboutUrl = new URL("/about/", SITE.url).toString();
+const coverSrc = post.data.cover?.src;
+const coverUrl = coverSrc ? new URL(coverSrc, SITE.url).toString() : undefined;
 const sortedTags = [...(post.data.tags ?? [])].sort((a, b) =>
   a.localeCompare(b, "en", { sensitivity: "base" }),
 );
@@ -69,6 +71,7 @@ const jsonLd = {
   "@type": "BlogPosting",
   headline: post.data.title,
   description,
+  image: coverUrl,
   author: {
     "@type": "Person",
     name: SITE.author,
@@ -93,6 +96,8 @@ const jsonLd = {
   title={post.data.title}
   description={description}
   canonicalPath={canonicalPath}
+  image={coverSrc}
+  twitterCard={coverSrc ? "summary_large_image" : "summary"}
   ogType="article"
   publishedTime={publishedTime}
   tags={sortedTags}

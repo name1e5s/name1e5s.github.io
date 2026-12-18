@@ -2,6 +2,7 @@
 title: Moving to Astro
 description: 改用 AstroPaper 来做博客了。
 pubDatetime: 2023-12-21T23:59:59
+cover: ./moving-to-astro.jpg
 tags:
   - 杂谈
 ---
@@ -13,3 +14,5 @@ tags:
 ### 一些测试
 
 $\LaTeX$ 语法由 $\KaTeX$ 支持。
+
+![Moving to Astro](./moving-to-astro.jpg)

@@ -52,7 +52,7 @@ export function buildAtomFeed(options: {
     })
     .join("\n");
 
-  return `<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">\n  <id>${feedUrl}</id>\n  <title>${escapeXml(title)}</title>\n  <link href="${SITE.url}" />\n  <link href="${feedUrl}" rel="self" />\n  <description>${escapeXml(subtitle)}</description>\n  <language>en</language>\n  <updated>${isoDate(updated)}</updated>\n  <author>\n    <name>${escapeXml(SITE.author)}</name>\n  </author>\n${entries}\n</feed>\n`;
+  return `<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh-CN">\n  <id>${feedUrl}</id>\n  <title>${escapeXml(title)}</title>\n  <subtitle>${escapeXml(subtitle)}</subtitle>\n  <link href="${SITE.url}" />\n  <link href="${feedUrl}" rel="self" />\n  <updated>${isoDate(updated)}</updated>\n  <author>\n    <name>${escapeXml(SITE.author)}</name>\n  </author>\n${entries}\n</feed>\n`;
 }
 
 export function buildRssFeed(options: {

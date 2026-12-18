@@ -1,24 +1,25 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
-import { getTagMap, sortPosts, sortPostsByDate } from "../../../lib/blog";
-import { buildAtomFeed } from "../../../lib/feed";
 import { SITE } from "../../../config";
+import { getTagMap, sortPosts, sortPostsByDate, type PostEntry } from "../../../lib/blog";
+import { buildAtomFeed } from "../../../lib/feed";
 
 export async function getStaticPaths() {
   const posts = sortPosts(await getCollection("blog"));
   const tags = getTagMap(posts);
 
-  return Array.from(tags.keys()).map((tag) => ({
+  return Array.from(tags.entries()).map(([tag, tagPosts]) => ({
     params: { tag },
-    props: { tagName: tag },
+    props: {
+      tagName: tag,
+      posts: sortPostsByDate(tagPosts).slice(0, 10),
+    },
   }));
 }
 
-export const GET: APIRoute = async ({ props }) => {
+export const GET: APIRoute = ({ props }) => {
   const tagName = props.tagName as string;
-  const posts = sortPosts(await getCollection("blog"));
-  const tags = getTagMap(posts);
-  const tagPosts = sortPostsByDate(tags.get(tagName) ?? []).slice(0, 10);
+  const tagPosts = props.posts as PostEntry[];
 
   const xml = buildAtomFeed({
     posts: tagPosts,

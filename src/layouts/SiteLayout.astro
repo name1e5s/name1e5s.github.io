@@ -284,20 +284,20 @@ const globalFontVars = `--font-family-sans: ${sansFontFamily}; --font-family-mon
       <div class="footer">
         <p>&copy; Copyright {currentYear} by {SITE.author}.</p>
         <p>
-          Contact me via <a href={SITE.mail}>mail</a>,
-          <a href={SITE.x}>x</a>, or
+          Contact me via <a href={SITE.mail}>mail</a>,{" "}
+          <a href={SITE.x}>x</a>, or{" "}
           <a href={SITE.github}>github</a>.
         </p>
         <p>
-          Subscribe via
-          <a href="/feed.atom" rel="alternate" title={SITE.title} hx-boost="false">atom</a>
-          /
+          Subscribe via{" "}
+          <a href="/feed.atom" rel="alternate" title={SITE.title} hx-boost="false">atom</a>{" "}
+          /{" "}
           <a href="/feed.xml" rel="alternate" title={SITE.title} hx-boost="false">RSS</a>.
         </p>
         <p class="theme-selector" hidden>
-          Color scheme:
-          <label><input type="radio" name="theme" value="system" /> <span>auto</span></label>,
-          <label><input type="radio" name="theme" value="light" /> <span>light</span></label>,
+          Color scheme:{" "}
+          <label><input type="radio" name="theme" value="system" /> <span>auto</span></label>,{" "}
+          <label><input type="radio" name="theme" value="light" /> <span>light</span></label>,{" "}
           <label><input type="radio" name="theme" value="dark" /> <span>dark</span></label>.
         </p>
       </div>

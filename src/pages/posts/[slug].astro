@@ -85,7 +85,7 @@ const jsonLd = {
   {
     sortedTags.length > 0 && (
       <p class="tags">
-        This entry was tagged
+        This entry was tagged{" "}
         {
           sortedTags.map((tag, index) => (
             <>
@@ -99,7 +99,7 @@ const jsonLd = {
   }
 
   <p class="markdown-links">
-    <a href={markdownUrl} id="copy-markdown" hx-boost="false">copy as</a> /
+    <a href={markdownUrl} id="copy-markdown" hx-boost="false">copy as</a> /{" "}
     <a href={markdownUrl} id="view-markdown" hx-boost="false">view</a> markdown
   </p>
 

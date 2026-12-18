@@ -1,7 +1,7 @@
 ---
 title: 详解二叉树（基础与BST）
 description: 对于二叉树结构的简单介绍。
-pubDatetime: 2018-03-22T21:22:53+80:00
+pubDatetime: 2018-03-22T21:22:53+08:00
 tags:
     - C
 ---

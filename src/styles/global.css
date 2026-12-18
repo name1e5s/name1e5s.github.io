@@ -317,12 +317,38 @@ footer.footer a:hover {
 
 /* CJK long-form prose typography */
 .prose {
+  line-height: 1.88;
+  letter-spacing: 0.015em;
   text-autospace: normal;
   text-spacing-trim: normal;
   hanging-punctuation: allow-end;
   line-break: strict;
   text-wrap: pretty;
   font-kerning: normal;
+}
+
+.prose > p {
+  margin: 1.3rem 0;
+}
+
+.prose > ul,
+.prose > ol,
+.prose > pre,
+.prose > blockquote,
+.prose > .table-wrap {
+  margin: 1.4rem 0;
+}
+
+.prose li {
+  margin: 0.4rem 0;
+}
+
+.prose h2 {
+  margin: 2.5rem 0 1rem 0;
+}
+
+.prose h3 {
+  margin: 1.9rem 0 0.75rem 0;
 }
 
 .prose > p,
@@ -499,6 +525,7 @@ blockquote > :last-child {
 pre,
 code {
   font-family: var(--font-family-mono, ui-monospace, monospace);
+  letter-spacing: 0;
 }
 
 :not(pre) > code {
@@ -865,7 +892,15 @@ nav.post-nav {
   main.body {
     padding: 0;
     margin: 0;
-    line-height: 1.82;
+    line-height: 1.85;
+  }
+
+  .prose {
+    line-height: 1.9;
+  }
+
+  .prose > p {
+    margin: 1.2rem 0;
   }
 
   h1 {

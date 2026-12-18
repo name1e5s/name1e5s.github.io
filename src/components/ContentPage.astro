@@ -1,5 +1,6 @@
 ---
 import { type CollectionEntry, render } from "astro:content";
+import Prose from "./Prose.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 
 interface Props {
@@ -23,8 +24,8 @@ const { Content } = await render(entry);
       <h1>{entry.data.title}</h1>
     </header>
 
-    <div class="entry">
+    <Prose class="entry">
       <Content />
-    </div>
+    </Prose>
   </article>
 </SiteLayout>

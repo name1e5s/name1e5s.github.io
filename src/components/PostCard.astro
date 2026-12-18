@@ -30,22 +30,23 @@ const titleEmoji = getLlmTagEmoji(post.data.llmTag);
 
 <style>
   .post-card {
-    margin: 2rem 0;
+    margin: 1.85rem 0;
   }
 
   .post-date {
     margin: 0 0 0.25rem;
-    color: rgb(var(--gray));
-    font-size: 0.9rem;
+    color: var(--faded-color);
+    font-size: 0.88rem;
   }
 
   .post-title {
     margin: 0;
     font-size: 1.25em;
+    line-height: 1.4;
   }
 
   .post-title-link {
-    color: var(--accent);
+    color: var(--primary-color);
     font-weight: 600;
     text-decoration: none;
     text-underline-offset: 4px;
@@ -53,11 +54,13 @@ const titleEmoji = getLlmTagEmoji(post.data.llmTag);
 
   .post-title-link:hover,
   .post-title-link:focus-visible {
+    color: var(--secondary-color);
     text-decoration: underline;
     text-decoration-style: dashed;
   }
 
   .post-summary p {
-    margin: 0.5rem 0 0;
+    margin: 0.45rem 0 0;
+    text-autospace: normal;
   }
 </style>

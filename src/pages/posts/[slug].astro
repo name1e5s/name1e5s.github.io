@@ -1,5 +1,6 @@
 ---
 import { type CollectionEntry, getCollection, render } from "astro:content";
+import Prose from "../../components/Prose.astro";
 import { SITE } from "../../config";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import {
@@ -15,19 +16,44 @@ import { formatDate } from "../../lib/date";
 export async function getStaticPaths() {
   const posts = sortPosts(await getCollection("blog"));
   const slugIndex = buildSlugIndex(posts);
+  const entries = Array.from(slugIndex.entries());
 
-  return Array.from(slugIndex.entries()).map(([slug, post]) => ({
-    params: { slug },
-    props: { post },
-  }));
+  return entries.map(([slug, post], index) => {
+    const newer = index > 0 ? entries[index - 1][1] : null;
+    const older = index < entries.length - 1 ? entries[index + 1][1] : null;
+
+    return {
+      params: { slug },
+      props: {
+        post,
+        newerPost: newer
+          ? { title: newer.data.title, href: getPostPath(newer.id), emoji: getLlmTagEmoji(newer.data.llmTag) }
+          : null,
+        olderPost: older
+          ? { title: older.data.title, href: getPostPath(older.id), emoji: getLlmTagEmoji(older.data.llmTag) }
+          : null,
+      },
+    };
+  });
+}
+
+interface NavPost {
+  title: string;
+  href: string;
+  emoji: string;
 }
 
 interface Props {
   post: CollectionEntry<"blog">;
+  newerPost: NavPost | null;
+  olderPost: NavPost | null;
 }
 
-const { post } = Astro.props;
-const { Content } = await render(post);
+const { post, newerPost, olderPost } = Astro.props;
+const { Content, headings } = await render(post);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const showToc = tocHeadings.length >= 5;
+
 const canonicalPath = getPostPath(post.id);
 const markdownUrl = getPostMarkdownPath(post.id);
 const titleEmoji = getLlmTagEmoji(post.data.llmTag);
@@ -77,87 +103,67 @@ const jsonLd = {
     <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)}></script>
   </Fragment>
 
-  <h1>{titleEmoji} {post.data.title}</h1>
-  <p class="date" data-date={publishedTime}>{formatDate(publishedDate, "medium")}</p>
+  <article>
+    <h1>{titleEmoji} {post.data.title}</h1>
+    <p class="date" data-date={publishedTime}>{formatDate(publishedDate, "medium")}</p>
 
-  <Content />
+    {
+      showToc && (
+        <details class="toc">
+          <summary>目录 ({tocHeadings.length})</summary>
+          <ol>
+            {tocHeadings.map((heading) => (
+              <li class={heading.depth === 3 ? "toc-depth-3" : undefined}>
+                <a href={`#${heading.slug}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )
+    }
 
-  {
-    sortedTags.length > 0 && (
-      <p class="tags">
-        This entry was tagged{" "}
-        {
-          sortedTags.map((tag, index) => (
-            <>
-              {index > 0 && (index === sortedTags.length - 1 ? " and " : ", ")}
-              <a href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a>
-            </>
-          ))
-        }
-      </p>
-    )
-  }
+    <Prose>
+      <Content />
+    </Prose>
 
-  <p class="markdown-links">
-    <a href={markdownUrl} id="copy-markdown" hx-boost="false">copy as</a> /{" "}
-    <a href={markdownUrl} id="view-markdown" hx-boost="false">view</a> markdown
-  </p>
-
-  <script is:inline>
-    document.addEventListener("DOMContentLoaded", function () {
-      const copyLink = document.getElementById("copy-markdown");
-
-      function showFlashNotification(message) {
-        const notification = document.createElement("div");
-        notification.className = "flash-notification";
-        notification.textContent = message;
-
-        document.body.appendChild(notification);
-
-        requestAnimationFrame(() => {
-          notification.style.opacity = "1";
-        });
-
-        setTimeout(() => {
-          notification.style.opacity = "0";
-          setTimeout(() => {
-            if (document.body.contains(notification)) {
-              document.body.removeChild(notification);
-            }
-          }, 200);
-        }, 1500);
-      }
-
-      async function copyMarkdown() {
-        if (!(copyLink instanceof HTMLAnchorElement)) return;
-
-        try {
-          const response = await fetch(copyLink.href);
-          const markdown = await response.text();
-          await navigator.clipboard.writeText(markdown);
-          showFlashNotification("page copied as markdown to clipboard");
-        } catch (error) {
-          console.error("Failed to copy markdown:", error);
-          alert("Failed to copy markdown to clipboard");
-        }
-      }
-
-      if (copyLink) {
-        copyLink.addEventListener("click", function (event) {
-          event.preventDefault();
-          copyMarkdown();
-        });
-      }
-
-      document.addEventListener("keydown", function (event) {
-        if ((event.ctrlKey || event.metaKey) && event.key === "c") {
-          const selection = window.getSelection();
-          if (!selection || selection.toString().length === 0) {
-            event.preventDefault();
-            copyMarkdown();
+    {
+      sortedTags.length > 0 && (
+        <p class="tags">
+          This entry was tagged{" "}
+          {
+            sortedTags.map((tag, index) => (
+              <>
+                {index > 0 && (index === sortedTags.length - 1 ? " and " : ", ")}
+                <a href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a>
+              </>
+            ))
           }
-        }
-      });
-    });
-  </script>
+        </p>
+      )
+    }
+
+    <p class="markdown-links">
+      <a href={markdownUrl} id="copy-markdown" data-astro-reload>copy as</a> /{" "}
+      <a href={markdownUrl} id="view-markdown" data-astro-reload>view</a> markdown
+    </p>
+
+    {
+      (newerPost || olderPost) && (
+        <nav class="post-nav" aria-label="Post navigation">
+          {newerPost && (
+            <a class="post-nav-link post-nav-prev" href={newerPost.href}>
+              <span class="post-nav-label">&laquo; Newer</span>
+              <span class="post-nav-title">{newerPost.emoji} {newerPost.title}</span>
+            </a>
+          )}
+          {olderPost && (
+            <a class="post-nav-link post-nav-next" href={olderPost.href}>
+              <span class="post-nav-label">Older &raquo;</span>
+              <span class="post-nav-title">{olderPost.emoji} {olderPost.title}</span>
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </article>
 </SiteLayout>

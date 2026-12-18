@@ -1,0 +1,13 @@
+---
+import { enhanceTypographyHtml } from "../lib/typography";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const rendered = await Astro.slots.render("default");
+const enhanced = enhanceTypographyHtml(rendered);
+---
+
+<div class:list={["prose", className]} set:html={enhanced} />

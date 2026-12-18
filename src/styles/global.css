@@ -192,31 +192,53 @@ h4 {
 /* layout shell */
 div.container {
   width: 100%;
-  max-width: 860px;
-  margin: 36px auto;
-  padding: 0 36px;
+  max-width: 780px;
+  margin: 28px auto 36px;
+  padding: 0 28px;
   flex: 1;
   box-sizing: border-box;
 }
 
 header.site-header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 2.25rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--table-border-color);
 }
 
 .site-brand {
-  font-size: 1.15rem;
-  line-height: 1.4;
+  display: inline-flex;
+  align-items: center;
+  font-size: 1.9rem;
+  line-height: 1;
   text-decoration: none;
+  transition: transform 220ms ease;
+}
+
+.site-brand:hover,
+.site-brand:focus-visible {
+  transform: translateY(-1px) rotate(-8deg) scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-brand {
+    transition: none;
+  }
+
+  .site-brand:hover,
+  .site-brand:focus-visible {
+    transform: none;
+  }
 }
 
 nav.navigation ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 0.9rem;
+  align-items: center;
+  gap: 0.25rem 1.35rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -228,20 +250,47 @@ nav.navigation ul li {
 }
 
 nav.navigation a {
+  position: relative;
+  display: inline-block;
+  padding: 0.25rem 0;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  color: var(--faded-color);
   text-decoration: none;
+  transition: color 180ms ease;
+}
+
+nav.navigation a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0;
+  transform: scaleX(0.6);
+  transition: opacity 180ms ease, transform 180ms ease;
 }
 
 nav.navigation a:hover,
-nav.navigation a[aria-current="page"] {
-  text-decoration: underline;
+nav.navigation a:focus-visible {
+  color: var(--secondary-color);
 }
 
 nav.navigation a[aria-current="page"] {
+  color: var(--primary-color);
   font-weight: 500;
 }
 
+nav.navigation a[aria-current="page"]::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
 main.body {
-  margin: 0 24px;
+  margin: 0;
   line-height: 1.75;
   text-wrap: pretty;
 }
@@ -714,7 +763,20 @@ nav.post-nav {
   }
 
   header.site-header {
+    padding-bottom: 0.75rem;
     margin-bottom: 1.5rem;
+  }
+
+  .site-brand {
+    font-size: 1.65rem;
+  }
+
+  nav.navigation ul {
+    gap: 0.25rem 0.95rem;
+  }
+
+  nav.navigation a {
+    font-size: 0.92rem;
   }
 
   main.body {

@@ -1,5 +1,7 @@
 ---
+import { ClientRouter } from "astro:transitions";
 import { SITE } from "../config";
+import "../styles/global.css";
 
 interface Props {
   title: string;
@@ -29,6 +31,30 @@ const canonicalUrl = new URL(canonicalPath, SITE.url);
 const ogImageUrl = new URL(image, SITE.url);
 const currentYear = new Date().getUTCFullYear();
 const loadFontURLs = SITE.loadFontURLs;
+const pathname = Astro.url.pathname;
+
+const navItems = [
+  {
+    href: "/",
+    label: "blog",
+    active: pathname === "/" || pathname.startsWith("/page/") || pathname.startsWith("/posts/"),
+  },
+  {
+    href: "/tags/",
+    label: "tags",
+    active: pathname.startsWith("/tags/"),
+  },
+  {
+    href: "/projects/",
+    label: "projects",
+    active: pathname.startsWith("/projects/"),
+  },
+  {
+    href: "/about/",
+    label: "about",
+    active: pathname.startsWith("/about/"),
+  },
+];
 
 const GENERIC_FONT_FAMILIES = new Set([
   "serif",
@@ -110,178 +136,53 @@ const globalFontVars = `--font-family-sans: ${sansFontFamily}; --font-family-mon
 
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}
     {publishedTime && <meta property="article:author" content={SITE.author} />}
-    {
-      tags.map((tag) => <meta property="article:tag" content={tag} />)
-    }
+    {tags.map((tag) => <meta property="article:tag" content={tag} />)}
     {noIndex && <meta name="robots" content="noindex" />}
 
-    {
-      loadFontURLs.map((url) => (
-        <link href={url} rel="stylesheet" />
-      ))
-    }
-    <link rel="stylesheet" href="/static/style.css" type="text/css" />
-
-    <script is:inline type="speculationrules">
-      {
-        "prefetch": [
-          {
-            "where": { "href_matches": "/*" },
-            "eagerness": "moderate"
-          }
-        ]
-      }
-    </script>
-
-    <slot name="head" />
-  </head>
-  <body
-    hx-boost="true"
-    hx-ext="head-support"
-    hx-select="div.body"
-    hx-target="div.body"
-    hx-swap="outerHTML"
-  >
-    <div class="header-image">
-      <canvas id="header-canvas"></canvas>
-    </div>
+    <link rel="preconnect" href="https://cdn-font.hyperos.mi.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    {loadFontURLs.map((url) => <link href={url} rel="stylesheet" />)}
 
     <script is:inline>
-      let $THEME = null;
-
-      function selectTheme(theme) {
-        const node = document.documentElement;
-        if (theme === "system") {
-          localStorage.removeItem("theme");
-        } else {
-          localStorage.setItem("theme", theme);
-        }
-        node.setAttribute("data-theme", theme);
-        $THEME = theme;
-      }
-
-      selectTheme(localStorage.getItem("theme") || "system");
-      document.documentElement.setAttribute("data-initial-load", "true");
-
-      if (history.scrollRestoration) {
-        history.scrollRestoration = "manual";
-      }
+      (function () {
+        const theme = localStorage.getItem("theme") || "system";
+        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.setAttribute("data-initial-load", "true");
+      })();
     </script>
 
-    <script is:inline src="/static/htmx-bundle.min.js"></script>
-    <script is:inline src="/static/app.js"></script>
-    <script>
-      const mermaidSourceAttribute = "data-mermaid-source";
-
-      function getMermaidTheme() {
-        const theme = document.documentElement.getAttribute("data-theme");
-        if (theme === "dark") return "dark";
-        if (theme === "light") return "default";
-        return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default";
-      }
-
-      function prepareMermaidBlocks(root = document) {
-        root.querySelectorAll("pre > code.language-mermaid").forEach((code) => {
-          const pre = code.parentElement;
-          if (!pre || pre.classList.contains("mermaid")) return;
-
-          const source = code.textContent || "";
-          pre.className = "mermaid";
-          pre.removeAttribute("style");
-          pre.setAttribute(mermaidSourceAttribute, source);
-          pre.textContent = source;
-        });
-      }
-
-      function resetMermaidBlocks(root = document) {
-        root.querySelectorAll(`pre.mermaid[${mermaidSourceAttribute}]`).forEach((pre) => {
-          pre.textContent = pre.getAttribute(mermaidSourceAttribute) || "";
-          pre.removeAttribute("data-processed");
-          pre.removeAttribute("id");
-        });
-      }
-
-      let mermaidModulePromise;
-      let mermaidRenderPromise = Promise.resolve();
-
-      async function renderMermaid(root = document, { force = false } = {}) {
-        prepareMermaidBlocks(root);
-
-        if (force) {
-          resetMermaidBlocks(document);
-        }
-
-        const diagrams = Array.from(document.querySelectorAll("pre.mermaid")).filter(
-          (diagram) => !diagram.hasAttribute("data-processed"),
-        );
-        if (diagrams.length === 0) return;
-
-        mermaidModulePromise ??= import("mermaid");
-        const { default: mermaid } = await mermaidModulePromise;
-        const fontFamily = getComputedStyle(document.documentElement)
-          .getPropertyValue("--font-family-sans")
-          .trim();
-
-        mermaid.initialize({
-          startOnLoad: false,
-          securityLevel: "strict",
-          theme: getMermaidTheme(),
-          fontFamily,
-        });
-
-        await mermaid.run({ nodes: diagrams });
-      }
-
-      function scheduleMermaidRender(root = document, options = {}) {
-        mermaidRenderPromise = mermaidRenderPromise
-          .catch(() => {})
-          .then(() => renderMermaid(root, options))
-          .catch((error) => {
-            console.error("Failed to render Mermaid diagrams:", error);
-          });
-      }
-
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", () => scheduleMermaidRender());
-      } else {
-        scheduleMermaidRender();
-      }
-
-      document.addEventListener("htmx:afterSettle", () => {
-        scheduleMermaidRender();
-      });
-
-      new MutationObserver(() => {
-        scheduleMermaidRender(document, { force: true });
-      }).observe(document.documentElement, {
-        attributeFilter: ["data-theme"],
-        attributes: true,
-      });
-
-      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-        if (document.documentElement.getAttribute("data-theme") === "system") {
-          scheduleMermaidRender(document, { force: true });
-        }
-      });
-    </script>
+    <ClientRouter fallback="swap" />
+    <slot name="head" />
+  </head>
+  <body>
+    <div class="header-image" transition:persist="header-water">
+      <canvas id="header-canvas" aria-hidden="true"></canvas>
+    </div>
 
     <div class="container">
-      <div class="header">
-        {SITE.title}
-      </div>
-      <div class="navigation">
-        <ul>
-          <li><a href="/">blog</a></li>
-          <li><a href="/projects/">projects</a></li>
-          <li><a href="/about/">about</a></li>
-        </ul>
-      </div>
+      <header class="site-header">
+        <a class="site-brand" href="/" aria-label="Home">{SITE.title}</a>
+        <nav class="navigation" aria-label="Primary">
+          <ul>
+            {
+              navItems.map((item) => (
+                <li>
+                  <a href={item.href} aria-current={item.active ? "page" : undefined}>
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </header>
 
-      <div class="body" hx-history-elt>
+      <main class="body">
         <slot />
-      </div>
+      </main>
 
-      <div class="footer">
+      <footer class="footer">
         <p>&copy; Copyright {currentYear} by {SITE.author}.</p>
         <p>
           Contact me via <a href={SITE.mail}>mail</a>,{" "}
@@ -290,9 +191,9 @@ const globalFontVars = `--font-family-sans: ${sansFontFamily}; --font-family-mon
         </p>
         <p>
           Subscribe via{" "}
-          <a href="/feed.atom" rel="alternate" title={SITE.title} hx-boost="false">atom</a>{" "}
+          <a href="/feed.atom" rel="alternate" title={SITE.title} data-astro-reload>atom</a>{" "}
           /{" "}
-          <a href="/feed.xml" rel="alternate" title={SITE.title} hx-boost="false">RSS</a>.
+          <a href="/feed.xml" rel="alternate" title={SITE.title} data-astro-reload>RSS</a>.
         </p>
         <p class="theme-selector" hidden>
           Color scheme:{" "}
@@ -300,25 +201,15 @@ const globalFontVars = `--font-family-sans: ${sansFontFamily}; --font-family-mon
           <label><input type="radio" name="theme" value="light" /> <span>light</span></label>,{" "}
           <label><input type="radio" name="theme" value="dark" /> <span>dark</span></label>.
         </p>
-      </div>
+      </footer>
     </div>
 
-    <div class="footer-image">
-      <canvas id="footer-canvas"></canvas>
+    <div class="footer-image" transition:persist="footer-water">
+      <canvas id="footer-canvas" aria-hidden="true"></canvas>
     </div>
 
-    <script is:inline>
-      document.querySelector(".theme-selector")?.removeAttribute("hidden");
-      document.querySelectorAll('input[name="theme"]').forEach((input) => {
-        input.checked = input.value === $THEME;
-        input.addEventListener("change", () => {
-          selectTheme(input.value);
-        });
-      });
-
-      window.setTimeout(() => {
-        document.documentElement.removeAttribute("data-initial-load");
-      }, 0);
+    <script>
+      import "../scripts/site-client";
     </script>
   </body>
 </html>

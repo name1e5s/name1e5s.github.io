@@ -20,7 +20,7 @@ export async function getStaticPaths() {
 const { tagName, entries } = Astro.props;
 ---
 
-<SiteLayout title={`Entries tagged \"${tagName}\"`} canonicalPath={`/tags/${encodeURIComponent(tagName)}/`}>
+<SiteLayout title={`Entries tagged "${tagName}"`} canonicalPath={`/tags/${encodeURIComponent(tagName)}/`}>
   <h1>
     Entries <a href="/tags/">tagged</a> "{tagName}"
   </h1>
@@ -42,63 +42,4 @@ const { tagName, entries } = Astro.props;
       ))
     }
   </div>
-
-  <script is:inline>
-    document.addEventListener("DOMContentLoaded", function () {
-      const sortControls = document.querySelectorAll('input[name="sort"]');
-      const entriesList = document.getElementById("tag-entries");
-      const storageKey = "tag-sort-preference";
-
-      if (!entriesList) {
-        return;
-      }
-
-      function sortEntries(sortBy) {
-        const entries = Array.from(entriesList.children);
-
-        entries.sort(function (a, b) {
-          if (sortBy === "title") {
-            const idxA = parseInt(a.dataset.idx, 10);
-            const idxB = parseInt(b.dataset.idx, 10);
-            return idxA - idxB;
-          }
-
-          if (sortBy === "date") {
-            const dateA = a.dataset.date || "";
-            const dateB = b.dataset.date || "";
-            return dateB.localeCompare(dateA);
-          }
-
-          return 0;
-        });
-
-        entries.forEach(function (entry) {
-          entriesList.appendChild(entry);
-        });
-      }
-
-      const savedSort = localStorage.getItem(storageKey);
-      if (savedSort) {
-        const savedControl = document.querySelector(`input[name="sort"][value="${savedSort}"]`);
-
-        if (savedControl) {
-          sortControls.forEach(function (control) {
-            control.checked = false;
-          });
-
-          savedControl.checked = true;
-          sortEntries(savedSort);
-        }
-      }
-
-      sortControls.forEach(function (control) {
-        control.addEventListener("change", function () {
-          if (this.checked) {
-            localStorage.setItem(storageKey, this.value);
-            sortEntries(this.value);
-          }
-        });
-      });
-    });
-  </script>
 </SiteLayout>

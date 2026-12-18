@@ -1,3 +1,5 @@
+import { renderMathInTextNode, unwrapDisplayMathParagraphs } from "./math";
+
 /**
  * Build-time HTML typography enhancements for Chinese + technical long-form prose.
  *
@@ -167,9 +169,9 @@ export function enhanceTypographyHtml(html: string): string {
     } else if (codeDepth > 0) {
       result.push(addInlineCodeBreakPoints(part));
     } else {
-      result.push(squeezeCjkPunctuation(part));
+      result.push(renderMathInTextNode(part, squeezeCjkPunctuation));
     }
   }
 
-  return wrapCaptionedFigures(result.join(""));
+  return unwrapDisplayMathParagraphs(wrapCaptionedFigures(result.join("")));
 }

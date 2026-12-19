@@ -2,6 +2,7 @@ import path from "node:path";
 import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
 import { SITE } from "../config";
+import { resolveBundledAudioPath } from "./audio-assets";
 
 const contentImages = import.meta.glob<ImageMetadata>(
   "/src/content/**/*.{png,jpg,jpeg,webp,avif,gif,svg}",
@@ -103,6 +104,17 @@ export async function rewriteMarkdownRelativeImages(
           const bundledUrl = await resolveBundledImageUrl(filePath, rawUrl);
           if (!bundledUrl) return full;
           return `${prefix}${bundledUrl}${suffix}`;
+        },
+      );
+
+      // 3. Rewrite raw HTML <audio src="./..."> if present
+      updated = updated.replace(
+        /(<audio\b[^>]*?\bsrc=["'])([^"']+)(["'])/gi,
+        (full, prefix: string, rawUrl: string, suffix: string) => {
+          const bundledPath = resolveBundledAudioPath(filePath, rawUrl);
+          if (!bundledPath) return full;
+          const absoluteUrl = new URL(bundledPath, SITE.url).toString();
+          return `${prefix}${absoluteUrl}${suffix}`;
         },
       );
 

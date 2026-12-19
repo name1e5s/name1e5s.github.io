@@ -1,3 +1,4 @@
+import { initAudioPlayers, pauseAllAudioPlayers } from "./audio-player";
 import { setupMermaid } from "./mermaid";
 import { setupWaterEffects } from "./water-effect";
 
@@ -167,8 +168,9 @@ function bindGlobalHooks(): void {
   if (globalHooksBound) return;
   globalHooksBound = true;
 
-  // Keep persisted theme across Astro ClientRouter swaps with zero flash
+  // Keep persisted theme across Astro ClientRouter swaps with zero flash, and pause active audio
   document.addEventListener("astro:before-swap", (event) => {
+    pauseAllAudioPlayers();
     const swapEvent = event as Event & { newDocument?: Document };
     swapEvent.newDocument?.documentElement.setAttribute("data-theme", getStoredTheme());
   });
@@ -198,6 +200,7 @@ function initPage(): void {
   initCopyMarkdownButton();
   initTagTooltips();
   initTagSortControls();
+  initAudioPlayers();
   setupMermaid();
   window.setTimeout(() => {
     document.documentElement.removeAttribute("data-initial-load");

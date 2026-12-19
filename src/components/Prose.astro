@@ -3,11 +3,12 @@ import { enhanceTypographyHtml } from "../lib/typography";
 
 interface Props {
   class?: string;
+  filePath?: string;
 }
 
-const { class: className } = Astro.props;
+const { class: className, filePath } = Astro.props;
 const rendered = await Astro.slots.render("default");
-const enhanced = enhanceTypographyHtml(rendered);
+const enhanced = enhanceTypographyHtml(rendered, { filePath });
 ---
 
 <div class:list={["prose", className]} set:html={enhanced} />

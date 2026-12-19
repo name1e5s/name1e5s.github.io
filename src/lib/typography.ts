@@ -1,4 +1,72 @@
+import { fallbackAudioTitle, resolveBundledAudioPath } from "./audio-assets";
 import { renderMathInTextNode, unwrapDisplayMathParagraphs } from "./math";
+
+export interface EnhanceTypographyOptions {
+  filePath?: string;
+}
+
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function readAttr(tag: string, name: string): string | undefined {
+  const regex = new RegExp(`\\b${name}=(?:"([^"]*)"|'([^']*)')`, "i");
+  const match = regex.exec(tag);
+  return match ? (match[1] ?? match[2] ?? "") : undefined;
+}
+
+/**
+ * Upgrades raw `<audio src="..." data-title="..." data-artist="..."></audio>` tags
+ * in Markdown into a compact, theme-aware audio player card, resolving co-located
+ * relative audio paths into bundled Vite assets at build time.
+ */
+export function enhanceAudioPlayers(html: string, filePath?: string): string {
+  if (!html.includes("<audio")) return html;
+
+  const replaceAudio = (openTag: string): string => {
+    const rawSrc = readAttr(openTag, "src");
+    if (!rawSrc) return openTag;
+
+    const resolvedSrc = resolveBundledAudioPath(filePath, rawSrc) ?? rawSrc;
+    const title = (readAttr(openTag, "data-title") ?? readAttr(openTag, "title") ?? "").trim() || fallbackAudioTitle(rawSrc);
+    const artist = (readAttr(openTag, "data-artist") ?? "").trim();
+
+    const safeSrc = escapeHtmlAttr(resolvedSrc);
+    const safeTitle = escapeHtmlAttr(title);
+    const safeArtist = artist ? escapeHtmlAttr(artist) : "";
+
+    return [
+      `<div class="audio-player" data-audio-player>`,
+      `  <audio preload="metadata" src="${safeSrc}"></audio>`,
+      `  <button type="button" class="audio-toggle" aria-label="Play ${safeTitle}" aria-pressed="false">`,
+      `    <svg class="audio-icon-play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.02-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></svg>`,
+      `    <svg class="audio-icon-pause" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/></svg>`,
+      `  </button>`,
+      `  <div class="audio-meta">`,
+      `    <div class="audio-header">`,
+      `      <span class="audio-title" title="${safeTitle}">${safeTitle}</span>`,
+      safeArtist ? `      <span class="audio-artist" title="${safeArtist}">${safeArtist}</span>` : "",
+      `    </div>`,
+      `    <div class="audio-controls">`,
+      `      <input type="range" class="audio-seek" min="0" max="1000" value="0" step="1" aria-label="Seek ${safeTitle}" style="--progress: 0%" />`,
+      `      <span class="audio-time" aria-live="off">0:00 / --:--</span>`,
+      `    </div>`,
+      `  </div>`,
+      `</div>`,
+    ]
+      .filter(Boolean)
+      .join("");
+  };
+
+  return html.replace(
+    /<p>\s*(<audio\b[^>]*>)\s*<\/audio>\s*<\/p>|(<audio\b[^>]*>)\s*<\/audio>/gi,
+    (_full, pAudioTag?: string, bareAudioTag?: string) => replaceAudio(pAudioTag ?? bareAudioTag ?? ""),
+  );
+}
 
 /**
  * Build-time HTML typography enhancements for Chinese + technical long-form prose.
@@ -103,7 +171,10 @@ export function wrapCaptionedFigures(html: string): string {
  * Tokenize HTML into tags and text nodes so transformations never touch
  * attributes, comments, `<pre>`, `<script>`, `<style>`, or `<svg>` blocks.
  */
-export function enhanceTypographyHtml(html: string): string {
+export function enhanceTypographyHtml(
+  html: string,
+  options: EnhanceTypographyOptions = {},
+): string {
   const tokenRegex = /(<!--[\s\S]*?-->|<\/?[a-zA-Z][^>]*>)/g;
   const parts = html.split(tokenRegex);
 
@@ -173,5 +244,8 @@ export function enhanceTypographyHtml(html: string): string {
     }
   }
 
-  return unwrapDisplayMathParagraphs(wrapCaptionedFigures(result.join("")));
+  return enhanceAudioPlayers(
+    unwrapDisplayMathParagraphs(wrapCaptionedFigures(result.join(""))),
+    options.filePath,
+  );
 }

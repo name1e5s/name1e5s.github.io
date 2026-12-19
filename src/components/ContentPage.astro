@@ -24,7 +24,7 @@ const { Content } = await render(entry);
       <h1>{entry.data.title}</h1>
     </header>
 
-    <Prose class="entry">
+    <Prose class="entry" filePath={entry.filePath}>
       <Content />
     </Prose>
   </article>

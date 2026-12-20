@@ -84,6 +84,41 @@ export function getLlmTagLabel(llmTag: LlmTag): string {
   return LLM_TAG_LABEL[llmTag];
 }
 
+const CJK_CHAR_RE = /[\u4e00-\u9fff\u3400-\u4dbf\u3040-\u30ff\uac00-\ud7af]/g;
+const LATIN_WORD_RE = /[a-zA-Z0-9]+(?:[_.'-][a-zA-Z0-9]+)*/g;
+const WORD_COUNT_FORMATTER = new Intl.NumberFormat("en-US");
+
+/**
+ * Counts readable words in Markdown prose:
+ * - Excludes fenced code blocks, HTML comments, embed tags, and link/image URLs
+ * - Counts each CJK ideograph/kana/hangul character as 1 word and each Latin/numeric token as 1 word
+ */
+export function countMarkdownWords(raw: string): number {
+  const cleaned = raw
+    .replace(/^```[\s\S]*?^```/gm, " ")
+    .replace(/^~~~[\s\S]*?^~~~/gm, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<(?:iframe|audio|video|script|style)\b[\s\S]*?<\/(?:iframe|audio|video|script|style)>/gi, " ")
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, " $1 ")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, " $1 ")
+    .replace(/`([^`]+)`/g, " $1 ")
+    .replace(/<\/?[a-zA-Z][^>]*>/g, " ")
+    .replace(/\$\$?([^$\n]+)\$\$?/g, " $1 ");
+
+  const cjkCount = cleaned.match(CJK_CHAR_RE)?.length ?? 0;
+  const latinText = cleaned.replace(CJK_CHAR_RE, " ");
+  const latinCount = latinText.match(LATIN_WORD_RE)?.length ?? 0;
+  return cjkCount + latinCount;
+}
+
+export function getPostWordCount(post: Pick<PostEntry, "body">): number {
+  return countMarkdownWords(post.body ?? "");
+}
+
+export function formatWordCount(count: number): string {
+  return `${WORD_COUNT_FORMATTER.format(count)} 字`;
+}
+
 export function sortPosts(posts: PostEntry[]): PostEntry[] {
   return [...posts].sort((a, b) => getPostDate(b).valueOf() - getPostDate(a).valueOf());
 }

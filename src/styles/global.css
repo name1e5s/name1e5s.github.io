@@ -442,6 +442,10 @@ h1 + p.date {
   font-style: normal;
 }
 
+.post-word-count {
+  font-variant-numeric: tabular-nums;
+}
+
 .llm-tag {
   position: relative;
   display: inline-flex;

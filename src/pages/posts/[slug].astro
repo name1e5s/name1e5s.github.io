@@ -6,9 +6,11 @@ import { SITE } from "../../config";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import {
   buildSlugIndex,
+  formatWordCount,
   getPostDate,
   getPostMarkdownPath,
   getPostPath,
+  getPostWordCount,
   sortPosts,
 } from "../../lib/blog";
 import { formatDate } from "../../lib/date";
@@ -55,6 +57,7 @@ const showToc = tocHeadings.length >= 5;
 
 const canonicalPath = getPostPath(post.id);
 const markdownUrl = getPostMarkdownPath(post.id);
+const wordCountLabel = formatWordCount(getPostWordCount(post));
 const description = post.data.description ?? post.data.title;
 const publishedDate = getPostDate(post);
 const publishedTime = publishedDate.toISOString();
@@ -109,9 +112,9 @@ const jsonLd = {
   <article>
     <h1>{post.data.title}</h1>
     <p class="date" data-date={publishedTime}>
-      {formatDate(publishedDate, "medium")}<span class="post-meta-sep" aria-hidden="true">·</span><LlmTagIcon
-        llmTag={post.data.llmTag}
-      />
+      {formatDate(publishedDate, "medium")}<span class="post-meta-sep" aria-hidden="true">·</span><span
+        class="post-word-count">{wordCountLabel}</span
+      ><span class="post-meta-sep" aria-hidden="true">·</span><LlmTagIcon llmTag={post.data.llmTag} />
     </p>
 
     {

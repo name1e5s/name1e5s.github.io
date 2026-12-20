@@ -1,7 +1,7 @@
 ---
 import LlmTagIcon from "./LlmTagIcon.astro";
 import { formatDate } from "../lib/date";
-import { getPostDate, getPostPath, type PostEntry } from "../lib/blog";
+import { formatWordCount, getPostDate, getPostPath, getPostWordCount, type PostEntry } from "../lib/blog";
 
 interface Props {
   post: PostEntry;
@@ -10,11 +10,14 @@ interface Props {
 
 const { post, headingLevel = 2 } = Astro.props;
 const HeadingTag = headingLevel === 3 ? "h3" : "h2";
+const wordCountLabel = formatWordCount(getPostWordCount(post));
 ---
 
 <article class="post-card">
   <div class="post-date">
     <span>{formatDate(getPostDate(post), "medium")}</span>
+    <span class="post-meta-sep" aria-hidden="true">·</span>
+    <span class="post-word-count">{wordCountLabel}</span>
     <span class="post-meta-sep" aria-hidden="true">·</span>
     <LlmTagIcon llmTag={post.data.llmTag} />
   </div>
